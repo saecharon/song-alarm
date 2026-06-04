@@ -1,0 +1,19 @@
+{
+  "name": "Song Alarm",
+  "short_name": "Song Alarm",
+  "description": "A music-player alarm app with full-song playback and YouTube search.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071018",
+  "theme_color": "#071018",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

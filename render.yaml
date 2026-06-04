@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: song-alarm-app
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 4317
+      - key: YOUTUBE_API_KEY
+        sync: false
+        placeholder: "Enter your Google Cloud YouTube API Key"
+      - key: NODE_ENV
+        value: production

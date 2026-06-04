@@ -1,0 +1,20 @@
+{
+  "name": "song-alarm-app",
+  "version": "1.0.0",
+  "description": "Installable song alarm app with local music and YouTube search backend.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "alarm",
+    "music",
+    "youtube",
+    "pwa"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" id="metaThemeColor" content="#071018">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Song Alarm</title>
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="icon" href="/icon.svg">
+  <style>
+    :root {
+      --ink: #142023;
+      --muted: #627179;
+      --line: #d9dfdd;
+      --paper: #f4f0e8;
+      --panel: #ffffff;
+      --coal: #102025;
+      --teal: #0f766e;
+      --teal-2: #12a494;
+      --coral: #e85d4f;
+      --gold: #d99a18;
+      --blue: #2d6cdf;
+      --rose: #f4b0a8;
+      --shadow: 0 24px 70px rgba(20, 32, 35, 0.18);
+      --neon-cyan: #12f7ff;
+      --neon-pink: #ff3bd4;
+      --neon-lime: #b8ff4d;
+      --neon-violet: #7c5cff;
+      --stage-1: rgba(18, 247, 255, 0.2);
+      --stage-2: rgba(255, 59, 212, 0.18);
+      --stage-3: rgba(184, 255, 77, 0.16);
+    }
+
+    body[data-theme="aurora"] {
+      --teal: #00b894;
+      --teal-2: #12f7ff;
+      --coral: #ff4d7d;
+      --gold: #ffe066;
+      --blue: #6c5ce7;
+      --stage-1: rgba(0, 184, 148, 0.22);
+      --stage-2: rgba(108, 92, 231, 0.2);
+      --stage-3: rgba(255, 224, 102, 0.14);
+    }
+
+    body[data-theme="ember"] {
+      --teal: #ff5f6d;
+      --teal-2: #ffc371;
+      --coral: #ff2e63;
+      --gold: #ffe066;
+      --blue: #2d9cdb;
+      --stage-1: rgba(255, 95, 109, 0.22);
+      --stage-2: rgba(255, 195, 113, 0.2);
+      --stage-3: rgba(45, 156, 219, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 18% 18%, var(--stage-2), transparent 27%),
+        radial-gradient(circle at 84% 12%, var(--stage-3), transparent 28%),
+        radial-gradient(circle at 50% 105%, var(--stage-1), transparent 38%),
+        linear-gradient(135deg, #061018 0%, #111b24 50%, #080c13 100%);
+      background-size: 38px 38px, 38px 38px, auto, auto, auto, auto;
+    }
+
+    button, input, select { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    h1, h2, h3, p { margin: 0; }
+
+    .hidden { display: none !important; }
+
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, 0.9fr) minmax(360px, 1.1fr);
+      align-items: stretch;
+    }
+
+    .login-visual {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      align-content: end;
+      padding: 42px;
+      color: #fff;
+      background:
+        linear-gradient(150deg, rgba(5, 11, 18, 0.98), rgba(15, 118, 110, 0.78)),
+        var(--coal);
+    }
+
+    .login-visual::before {
+      content: "";
+      position: absolute;
+      inset: 36px 28px auto auto;
+      width: 250px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #f4f0e8 0 10%, transparent 11%),
+        conic-gradient(from 20deg, var(--neon-cyan), var(--neon-pink), var(--neon-violet), var(--neon-lime), var(--neon-cyan));
+      box-shadow: 0 0 28px rgba(18, 247, 255, 0.28), 0 30px 80px rgba(0, 0, 0, 0.36);
+      transform: rotate(-12deg);
+    }
+
+    .login-visual::after {
+      content: "";
+      position: absolute;
+      top: 92px;
+      right: 138px;
+      width: 88px;
+      height: 88px;
+      border: 18px solid rgba(255, 255, 255, 0.9);
+      border-left-color: transparent;
+      border-radius: 50%;
+      transform: rotate(-28deg);
+      filter: drop-shadow(0 0 18px rgba(18, 247, 255, 0.65));
+    }
+
+    .neon-bars {
+      position: absolute;
+      inset: auto 42px 42px auto;
+      display: grid;
+      grid-auto-flow: column;
+      align-items: end;
+      gap: 8px;
+      height: 110px;
+      z-index: 1;
+      opacity: 0.88;
+    }
+
+    .neon-bars span {
+      width: 12px;
+      border-radius: 999px;
+      background: linear-gradient(var(--neon-pink), var(--neon-cyan));
+      box-shadow: 0 0 16px rgba(18, 247, 255, 0.62);
+      animation: beat 1.15s ease-in-out infinite alternate;
+    }
+
+    .neon-bars span:nth-child(1) { height: 38px; animation-delay: -0.2s; }
+    .neon-bars span:nth-child(2) { height: 76px; animation-delay: -0.5s; }
+    .neon-bars span:nth-child(3) { height: 56px; animation-delay: -0.1s; }
+    .neon-bars span:nth-child(4) { height: 104px; animation-delay: -0.7s; }
+    .neon-bars span:nth-child(5) { height: 68px; animation-delay: -0.35s; }
+
+    @keyframes beat {
+      from { transform: scaleY(0.62); opacity: 0.65; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    .brand-lockup {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 18px;
+      max-width: 430px;
+    }
+
+    .app-mark {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      background: #f4f0e8;
+      display: grid;
+      place-items: center;
+      color: var(--teal);
+    }
+
+    .brand-lockup h1 {
+      font-size: clamp(42px, 7vw, 76px);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .brand-lockup p {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .login-card-wrap {
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .login-card {
+      width: min(430px, 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      border-radius: 8px;
+      padding: 26px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .login-card h2 {
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      padding: 12px 13px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.16);
+    }
+
+    .btn {
+      min-height: 46px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 16px;
+      font-weight: 850;
+      color: var(--ink);
+      background: #e8eeec;
+      border: 1px solid rgba(20, 32, 35, 0.08);
+    }
+
+    .btn.primary { color: #fff; background: var(--teal); }
+    .btn.primary:hover { background: #0b5d57; }
+    .btn.danger { color: #fff; background: var(--coral); }
+    .btn.blue { color: #fff; background: var(--blue); }
+    .btn.neon {
+      color: #071018;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-lime));
+      box-shadow: 0 0 20px rgba(18, 247, 255, 0.28);
+    }
+    .btn svg, .icon-btn svg { width: 18px; height: 18px; stroke-width: 2.35; }
+
+    .message {
+      min-height: 22px;
+      color: var(--coral);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .app {
+      width: min(1240px, calc(100vw - 32px));
+      min-height: calc(100vh - 32px);
+      margin: 16px auto;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 16px;
+    }
+
+    .app-topbar {
+      min-height: 72px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      box-shadow: 0 12px 36px rgba(20, 32, 35, 0.1), 0 0 34px rgba(18, 247, 255, 0.08);
+      backdrop-filter: blur(16px);
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .top-brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+    }
+
+    .top-brand strong {
+      display: block;
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .top-brand span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .theme-select {
+      min-height: 46px;
+      width: 136px;
+      color: #dffcff;
+      background: rgba(7, 16, 24, 0.88);
+      border-color: rgba(18, 247, 255, 0.36);
+      box-shadow: 0 0 18px rgba(18, 247, 255, 0.12);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(310px, 400px) minmax(440px, 1fr);
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .panel {
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .alarm-panel {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 18px;
+      padding: 22px;
+    }
+
+    .clock-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .clock {
+      font-size: 31px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--coal);
+    }
+
+    .artwork {
+      position: relative;
+      min-height: 190px;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 35% 35%, #f7ead4 0 10%, transparent 11%),
+        conic-gradient(from 40deg, var(--neon-cyan), var(--neon-violet), var(--neon-pink), var(--neon-lime), var(--neon-cyan));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38), 0 0 34px rgba(255, 59, 212, 0.18);
+    }
+
+    .artwork::before {
+      content: "";
+      position: absolute;
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(244, 240, 232, 0.95);
+      box-shadow: 0 0 0 22px rgba(16, 32, 37, 0.15);
+    }
+
+    .artwork::after {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--coral);
+    }
+
+    .status {
+      display: grid;
+      gap: 4px;
+      min-height: 76px;
+      align-content: center;
+      border-radius: 8px;
+      padding: 14px;
+      background: #edf8f5;
+      border: 1px solid #cce8e2;
+    }
+
+    .status strong { font-size: 14px; }
+    .status span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .toggles { display: grid; gap: 10px; }
+
+    .toggle {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 780;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .toggle input {
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
+      accent-color: var(--teal);
+    }
+
+    .alarm-actions {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+    }
+
+    .player-panel {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .tab {
+      min-height: 56px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 900;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab.active {
+      color: var(--teal);
+      border-color: var(--teal);
+      background: rgba(15, 118, 110, 0.07);
+    }
+
+    .source {
+      padding: 22px;
+      overflow: auto;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .dropzone {
+      position: relative;
+      min-height: 170px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 2px dashed #b9c8c5;
+      border-radius: 8px;
+      padding: 22px;
+      background:
+        linear-gradient(135deg, rgba(45, 108, 223, 0.11), transparent),
+        #fbfcfb;
+    }
+
+    .dropzone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dropzone h2 { font-size: 24px; letter-spacing: 0; }
+    .dropzone p, .note { color: var(--muted); font-size: 14px; line-height: 1.45; margin-top: 7px; }
+
+    .track-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .track, .result {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 74px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+    }
+
+    .thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: #fff;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .track strong, .result strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .track span, .result span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #edf2f1;
+      color: var(--ink);
+      border: 1px solid rgba(20, 32, 35, 0.08);
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .setup {
+      border-left: 4px solid var(--gold);
+      background: #fff8e8;
+      border-radius: 8px;
+      padding: 13px 14px;
+      color: #66502a;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .youtube-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: 8px;
+      background: var(--coal);
+    }
+
+    .mini-player {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) minmax(120px, 180px);
+      align-items: center;
+      gap: 16px;
+      padding: 16px 22px;
+      color: #fff;
+      background: var(--coal);
+    }
+
+    .play {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--coral);
+    }
+
+    .play svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      stroke: currentColor;
+    }
+
+    .now strong {
+      display: block;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .now span {
+      color: #b8c7c9;
+      font-size: 12px;
+    }
+
+    .progress-wrap { display: grid; gap: 8px; min-width: 0; }
+
+    .progress {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #314348;
+    }
+
+    .progress div {
+      width: 0%;
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.2s linear;
+    }
+
+    .volume {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: #d9e6e7;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .volume input {
+      padding: 0;
+      min-height: 24px;
+      accent-color: var(--gold);
+    }
+
+    .ringing { animation: alarmGlow 0.85s infinite alternate; }
+
+    @keyframes alarmGlow {
+      from { box-shadow: 0 24px 70px rgba(232, 93, 79, 0.2); }
+      to { box-shadow: 0 24px 88px rgba(232, 93, 79, 0.48); }
+    }
+
+    @media (max-width: 900px) {
+      .login-page, .layout { grid-template-columns: 1fr; }
+      .login-visual { min-height: 360px; }
+      .app { width: min(100vw - 18px, 720px); margin: 9px auto; }
+      .app-topbar, .mini-player, .search-row, .alarm-actions { grid-template-columns: 1fr; }
+      .top-actions { justify-content: stretch; }
+      .top-actions .btn { flex: 1; }
+    }
+
+    @media (max-width: 560px) {
+      .field-grid { grid-template-columns: 1fr; }
+      .track, .result { grid-template-columns: 46px 1fr auto; }
+      .thumb { width: 46px; height: 46px; }
+      .login-visual, .login-card-wrap, .source, .alarm-panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-page" id="loginPage">
+    <div class="login-visual">
+      <div class="neon-bars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="brand-lockup">
+        <div class="app-mark">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor"><path d="M12 6v6l4 2"/><circle cx="12" cy="13" r="8"/><path d="M5 3 2 6M19 3l3 3"/></svg>
+        </div>
+        <h1>Song Alarm</h1>
+        <p>Wake up to the exact track you choose, with full-song playback, snooze, fade-in, and YouTube search.</p>
+      </div>
+    </div>
+    <div class="login-card-wrap">
+      <form class="login-card" id="loginForm">
+        <div>
+          <h2>Welcome back</h2>
+          <p class="note">Create a local session and jump straight into your alarm player.</p>
+        </div>
+        <div class="form-grid">
+          <label>
+            Name
+            <input id="loginName" autocomplete="name" placeholder="Your name" required>
+          </label>
+          <label>
+            PIN
+            <input id="loginPin" type="password" inputmode="numeric" minlength="4" placeholder="4 digit PIN" required>
+          </label>
+        </div>
+        <button class="btn primary" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+          Login
+        </button>
+        <div class="message" id="loginMessage"></div>
+      </form>
+    </div>
+  </section>
+
+  <main class="app hidden" id="appPage">
+    <header class="app-topbar">
+      <div class="top-brand">
+        <img src="/icon.svg" alt="">
+        <div>
+          <strong>Song Alarm</strong>
+          <span id="userLine">Ready</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <select class="theme-select" id="themeSelect" title="Change colour theme">
+          <option value="neon">Neon</option>
+          <option value="aurora">Aurora</option>
+          <option value="ember">Ember</option>
+        </select>
+        <button class="btn blue" id="installBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Install
+        </button>
+        <button class="btn" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel alarm-panel" id="alarmPanel">
+        <div class="clock-row">
+          <div>
+            <h2>Alarm</h2>
+            <p class="note">Set the time and let the selected track ring.</p>
+          </div>
+          <div class="clock" id="clock">--:--:--</div>
+        </div>
+
+        <div class="artwork" aria-hidden="true"></div>
+
+        <div class="status">
+          <strong id="statusTitle">No alarm set</strong>
+          <span id="statusText">Choose a time and a song, then arm the alarm.</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-grid">
+            <label>Alarm time<input id="alarmTime" type="time" required></label>
+            <label>Play mode
+              <select id="playMode">
+                <option value="full">Full song</option>
+                <option value="5">5 minutes</option>
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-grid">
+            <label>Snooze
+              <select id="snoozeMins">
+                <option value="5">5 minutes</option>
+                <option value="10">10 minutes</option>
+                <option value="15">15 minutes</option>
+              </select>
+            </label>
+            <label>Fade in
+              <select id="fadeSeconds">
+                <option value="0">Off</option>
+                <option value="10">10 seconds</option>
+                <option value="30">30 seconds</option>
+              </select>
+            </label>
+          </div>
+          <div class="toggles">
+            <label class="toggle">Repeat every day<input id="repeatDaily" type="checkbox"></label>
+            <label class="toggle">Start loud<input id="startLoud" type="checkbox" checked></label>
+          </div>
+        </div>
+
+        <div class="alarm-actions">
+          <button class="btn primary" id="setAlarm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 6v6l4 2"/><circle cx="12" cy="13" r="8"/><path d="M5 3 2 6M19 3l3 3"/></svg>
+            Set alarm
+          </button>
+          <button class="btn" id="snoozeAlarm" title="Snooze">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h10a5 5 0 0 1 0 10H8"/><path d="M8 11 4 7l4-4"/></svg>
+          </button>
+          <button class="btn danger" id="stopAlarm" title="Stop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel player-panel">
+        <div class="tabs" role="tablist" aria-label="Music source">
+          <button class="tab active" data-tab="local">Local songs</button>
+          <button class="tab" data-tab="youtube">YouTube search</button>
+        </div>
+
+        <div class="source" id="localTab">
+          <div class="dropzone">
+            <input id="songUpload" type="file" accept="audio/*">
+            <div>
+              <h2>Drop or choose a song</h2>
+              <p>Local audio plays directly as the alarm, including the full track.</p>
+            </div>
+          </div>
+          <div class="track-list" id="trackList">
+            <div class="track">
+              <div class="thumb">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+              </div>
+              <div><strong>Preview chime</strong><span>Built-in fallback tone</span></div>
+              <button class="icon-btn" id="useTone" title="Use preview chime">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="source hidden" id="youtubeTab">
+          <div class="search-row">
+            <input id="youtubeQuery" type="search" placeholder="Search a song on YouTube">
+            <button class="btn primary" id="youtubeSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              Search
+            </button>
+          </div>
+          <div class="setup" id="apiBanner">YouTube search is ready when the backend has YOUTUBE_API_KEY set.</div>
+          <iframe class="youtube-frame hidden" id="youtubeEmbed" title="YouTube player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          <div class="track-list" id="youtubeResults"></div>
+        </div>
+
+        <footer class="mini-player">
+          <button class="play" id="playPause" title="Play or pause">
+            <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="progress-wrap">
+            <div class="now">
+              <strong id="nowTitle">Preview chime</strong>
+              <span id="nowMeta">Ready</span>
+            </div>
+            <div class="progress"><div id="progressFill"></div></div>
+          </div>
+          <label class="volume">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15 9a5 5 0 0 1 0 6"/></svg>
+            <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8">
+          </label>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <audio id="audio"></audio>
+
+  <script>
+    const state = {
+      alarmAt: null,
+      alarmTimer: null,
+      ringing: false,
+      selected: { type: "tone", title: "Preview chime", meta: "Built-in fallback tone" },
+      toneContext: null,
+      toneOsc: null,
+      toneGain: null,
+      installPrompt: null,
+      wakeLock: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      loginPage: $("loginPage"),
+      appPage: $("appPage"),
+      loginForm: $("loginForm"),
+      loginName: $("loginName"),
+      loginPin: $("loginPin"),
+      loginMessage: $("loginMessage"),
+      userLine: $("userLine"),
+      themeSelect: $("themeSelect"),
+      installBtn: $("installBtn"),
+      logoutBtn: $("logoutBtn"),
+      clock: $("clock"),
+      alarmPanel: $("alarmPanel"),
+      statusTitle: $("statusTitle"),
+      statusText: $("statusText"),
+      alarmTime: $("alarmTime"),
+      playMode: $("playMode"),
+      snoozeMins: $("snoozeMins"),
+      fadeSeconds: $("fadeSeconds"),
+      repeatDaily: $("repeatDaily"),
+      startLoud: $("startLoud"),
+      setAlarm: $("setAlarm"),
+      snoozeAlarm: $("snoozeAlarm"),
+      stopAlarm: $("stopAlarm"),
+      audio: $("audio"),
+      songUpload: $("songUpload"),
+      trackList: $("trackList"),
+      useTone: $("useTone"),
+      playPause: $("playPause"),
+      playIcon: $("playIcon"),
+      progressFill: $("progressFill"),
+      nowTitle: $("nowTitle"),
+      nowMeta: $("nowMeta"),
+      volume: $("volume"),
+      youtubeSearch: $("youtubeSearch"),
+      youtubeQuery: $("youtubeQuery"),
+      youtubeResults: $("youtubeResults"),
+      youtubeEmbed: $("youtubeEmbed"),
+      apiBanner: $("apiBanner")
+    };
+
+    function showApp(name) {
+      els.loginPage.classList.add("hidden");
+      els.appPage.classList.remove("hidden");
+      els.userLine.textContent = `Logged in as ${name}`;
+    }
+
+    function showLogin() {
+      els.appPage.classList.add("hidden");
+      els.loginPage.classList.remove("hidden");
+    }
+
+    function applyTheme(theme) {
+      const value = ["neon", "aurora", "ember"].includes(theme) ? theme : "neon";
+      document.body.dataset.theme = value;
+      els.themeSelect.value = value;
+      localStorage.setItem("songAlarmTheme", value);
+
+      const colors = { neon: "#071018", aurora: "#001b1a", ember: "#1a0808" };
+      document.getElementById("metaThemeColor").setAttribute("content", colors[value] || "#071018");
+    }
+
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator)) return;
+      try {
+        state.wakeLock = await navigator.wakeLock.request("screen");
+        state.wakeLock.addEventListener("release", () => {
+          console.log("Wake Lock was released");
+        });
+      } catch (err) {
+        console.error(`${err.name}, ${err.message}`);
+      }
+    }
+
+    function releaseWakeLock() {
+      if (state.wakeLock) {
+        state.wakeLock.release();
+        state.wakeLock = null;
+      }
+    }
+
+    function setStatus(title, text) {
+      els.statusTitle.textContent = title;
+      els.statusText.textContent = text;
+    }
+
+    function updateClock() {
+      els.clock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (state.alarmAt && !state.ringing && state.alarmAt.getTime() <= Date.now()) triggerAlarm();
+    }
+
+    function nextAlarmDate(timeValue) {
+      const [hours, minutes] = timeValue.split(":").map(Number);
+      const next = new Date();
+      next.setHours(hours, minutes, 0, 0);
+      if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 1);
+      return next;
+    }
+
+    function scheduleAlarm(date) {
+      clearTimeout(state.alarmTimer);
+      state.alarmAt = date;
+      state.alarmTimer = setTimeout(triggerAlarm, Math.max(0, date.getTime() - Date.now()));
+      setStatus("Alarm armed", `Next ring at ${date.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`);
+      requestWakeLock();
+    }
+
+    function setSelected(track) {
+      state.selected = track;
+      els.nowTitle.textContent = track.title;
+      els.nowMeta.textContent = track.meta || "Ready";
+      stopTone();
+      if (track.type === "file") {
+        clearYoutubeEmbed();
+        els.audio.src = track.url;
+      } else {
+        els.audio.removeAttribute("src");
+        els.audio.load();
+        if (track.type !== "youtube") clearYoutubeEmbed();
+      }
+    }
+
+    function setPlayIcon(paused) {
+      els.playIcon.innerHTML = paused
+        ? '<path d="M8 5v14l11-7z"/>'
+        : '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+    }
+
+    async function playSelected() {
+      const fadeSeconds = Number(els.fadeSeconds.value);
+      const targetVolume = els.startLoud.checked ? Number(els.volume.value) : Math.min(0.25, Number(els.volume.value));
+      if (state.selected.type === "file") {
+        els.audio.volume = fadeSeconds ? 0.05 : targetVolume;
+        await els.audio.play();
+        if (fadeSeconds) fadeAudio(targetVolume, fadeSeconds);
+      } else if (state.selected.type === "youtube") {
+        loadYoutubeEmbed(state.selected.videoId, true);
+        els.nowMeta.textContent = "Playing in embedded YouTube player";
+      } else {
+        playTone(targetVolume, fadeSeconds);
+      }
+      setPlayIcon(false);
+    }
+
+    function pauseSelected() {
+      els.audio.pause();
+      stopTone();
+      if (state.selected.type === "youtube") clearYoutubeEmbed();
+      setPlayIcon(true);
+    }
+
+    function fadeAudio(target, seconds) {
+      const steps = Math.max(1, seconds * 4);
+      let current = 0;
+      const timer = setInterval(() => {
+        current += 1;
+        els.audio.volume = Math.min(target, (target * current) / steps);
+        if (current >= steps || els.audio.paused) clearInterval(timer);
+      }, 250);
+    }
+
+    function playTone(target, fadeSeconds) {
+      stopTone();
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      state.toneContext = new AudioContext();
+      state.toneOsc = state.toneContext.createOscillator();
+      state.toneGain = state.toneContext.createGain();
+      state.toneOsc.type = "sine";
+      state.toneOsc.frequency.value = 440;
+      state.toneGain.gain.value = fadeSeconds ? 0.04 : target;
+      state.toneOsc.connect(state.toneGain);
+      state.toneGain.connect(state.toneContext.destination);
+      state.toneOsc.start();
+      if (fadeSeconds) state.toneGain.gain.linearRampToValueAtTime(target, state.toneContext.currentTime + fadeSeconds);
+    }
+
+    function stopTone() {
+      if (state.toneOsc) {
+        state.toneOsc.stop();
+        state.toneOsc.disconnect();
+      }
+      if (state.toneContext) state.toneContext.close();
+      state.toneOsc = null;
+      state.toneGain = null;
+      state.toneContext = null;
+    }
+
+    function loadYoutubeEmbed(videoId, autoplay) {
+      if (!videoId) return;
+      els.youtubeEmbed.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=${autoplay ? "1" : "0"}&playsinline=1`;
+      els.youtubeEmbed.classList.remove("hidden");
+    }
+
+    function clearYoutubeEmbed() {
+      els.youtubeEmbed.removeAttribute("src");
+      els.youtubeEmbed.classList.add("hidden");
+    }
+
+    async function triggerAlarm() {
+      state.ringing = true;
+      els.alarmPanel.classList.add("ringing");
+      setStatus("Alarm ringing", `${state.selected.title} is playing now.`);
+      try {
+        await playSelected();
+      } catch (error) {
+        setStatus("Tap play to start", "The browser needs one user action before it can autoplay alarm audio.");
+      }
+      if (els.playMode.value !== "full") setTimeout(stopAlarm, Number(els.playMode.value) * 60 * 1000);
+    }
+
+    function stopAlarm() {
+      state.ringing = false;
+      els.alarmPanel.classList.remove("ringing");
+      pauseSelected();
+      clearTimeout(state.alarmTimer);
+      if (els.repeatDaily.checked && state.alarmAt) {
+        const next = new Date(state.alarmAt);
+        next.setDate(next.getDate() + 1);
+        scheduleAlarm(next);
+      } else {
+        state.alarmAt = null;
+        releaseWakeLock();
+        setStatus("Alarm stopped", "Set a new time when you are ready.");
+      }
+    }
+
+    function snoozeAlarm() {
+      pauseSelected();
+      state.ringing = false;
+      els.alarmPanel.classList.remove("ringing");
+      const mins = Number(els.snoozeMins.value);
+      scheduleAlarm(new Date(Date.now() + mins * 60 * 1000));
+      setStatus("Snoozed", `Rings again in ${mins} minutes.`);
+    }
+
+    function addUploadedTrack(file) {
+      const url = URL.createObjectURL(file);
+      const track = { type: "file", title: file.name, meta: `${Math.round((file.size / 1024 / 1024) * 10) / 10} MB audio file`, url };
+      setSelected(track);
+      const row = document.createElement("div");
+      row.className = "track";
+      row.innerHTML = `
+        <div class="thumb"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+        <div><strong></strong><span></span></div>
+        <button class="icon-btn" title="Use this song"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m9 18 6-6-6-6"/></svg></button>
+      `;
+      row.querySelector("strong").textContent = track.title;
+      row.querySelector("span").textContent = track.meta;
+      row.querySelector("button").addEventListener("click", () => setSelected(track));
+      els.trackList.prepend(row);
+    }
+
+    async function searchYouTube() {
+      const query = els.youtubeQuery.value.trim();
+      if (!query) return;
+      els.youtubeResults.innerHTML = "";
+      els.apiBanner.textContent = "Searching YouTube...";
+      try {
+        const response = await fetch(`/api/youtube/search?q=${encodeURIComponent(query)}`);
+        const results = await response.json();
+        if (!response.ok) throw new Error(results.error || "YouTube search failed.");
+        renderYouTubeResults(results.items || []);
+        els.apiBanner.textContent = results.items?.length ? "Choose a result for the alarm." : "No videos found.";
+      } catch (error) {
+        els.apiBanner.textContent = error.message;
+      }
+    }
+
+    function renderYouTubeResults(items) {
+      els.youtubeResults.innerHTML = "";
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "result";
+        const thumb = item.thumbnail ? `<img src="${item.thumbnail}" alt="">` : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"><path d="m10 8 6 4-6 4z"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg>';
+        row.innerHTML = `
+          <div class="thumb">${thumb}</div>
+          <div><strong></strong><span></span></div>
+          <button class="icon-btn" title="Use YouTube result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m9 18 6-6-6-6"/></svg></button>
+        `;
+        row.querySelector("strong").textContent = item.title || "Untitled result";
+        row.querySelector("span").textContent = item.channel || "YouTube";
+        row.querySelector("button").addEventListener("click", () => {
+          setSelected({ type: "youtube", title: item.title, meta: item.channel, videoId: item.videoId });
+          loadYoutubeEmbed(item.videoId, false);
+          els.apiBanner.textContent = "Selected YouTube track. The alarm will open the embedded player.";
+        });
+        els.youtubeResults.appendChild(row);
+      });
+    }
+
+    els.loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      els.loginMessage.textContent = "";
+      try {
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: els.loginName.value, pin: els.loginPin.value })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Login failed.");
+        localStorage.setItem("songAlarmSession", JSON.stringify({ token: data.token, name: data.name }));
+        showApp(data.name);
+      } catch (error) {
+        els.loginMessage.textContent = error.message;
+      }
+    });
+
+    els.logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("songAlarmSession");
+      pauseSelected();
+      showLogin();
+    });
+
+    els.themeSelect.addEventListener("change", () => applyTheme(els.themeSelect.value));
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      state.installPrompt = event;
+      els.installBtn.disabled = false;
+    });
+
+    els.installBtn.addEventListener("click", async () => {
+      if (!state.installPrompt) {
+        els.userLine.textContent = "Use the browser install button when available";
+        return;
+      }
+      state.installPrompt.prompt();
+      await state.installPrompt.userChoice;
+      state.installPrompt = null;
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        $("localTab").classList.toggle("hidden", tab.dataset.tab !== "local");
+        $("youtubeTab").classList.toggle("hidden", tab.dataset.tab !== "youtube");
+      });
+    });
+
+    els.setAlarm.addEventListener("click", () => {
+      if (!els.alarmTime.value) {
+        setStatus("Choose a time", "The alarm needs a clock time before it can be armed.");
+        return;
+      }
+      scheduleAlarm(nextAlarmDate(els.alarmTime.value));
+    });
+    els.stopAlarm.addEventListener("click", stopAlarm);
+    els.snoozeAlarm.addEventListener("click", snoozeAlarm);
+    els.useTone.addEventListener("click", () => setSelected({ type: "tone", title: "Preview chime", meta: "Built-in fallback tone" }));
+    els.playPause.addEventListener("click", () => {
+      if (!els.audio.paused || state.toneOsc) pauseSelected();
+      else playSelected();
+    });
+    els.songUpload.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (file) addUploadedTrack(file);
+    });
+    els.volume.addEventListener("input", () => {
+      els.audio.volume = Number(els.volume.value);
+      if (state.toneGain) state.toneGain.gain.value = Number(els.volume.value);
+    });
+    els.youtubeSearch.addEventListener("click", searchYouTube);
+    els.youtubeQuery.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") searchYouTube();
+    });
+
+    els.audio.addEventListener("timeupdate", () => {
+      const percent = els.audio.duration ? (els.audio.currentTime / els.audio.duration) * 100 : 0;
+      els.progressFill.style.width = `${percent}%`;
+      els.nowMeta.textContent = els.audio.duration ? `${Math.floor(els.audio.currentTime)}s / ${Math.floor(els.audio.duration)}s` : state.selected.meta;
+    });
+    els.audio.addEventListener("play", () => setPlayIcon(false));
+    els.audio.addEventListener("pause", () => setPlayIcon(true));
+    els.audio.addEventListener("ended", () => {
+      setPlayIcon(true);
+      if (state.ringing && els.repeatDaily.checked) stopAlarm();
+    });
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js");
+
+    const session = JSON.parse(localStorage.getItem("songAlarmSession") || "null");
+    applyTheme(localStorage.getItem("songAlarmTheme") || "neon");
+    if (session?.name) showApp(session.name);
+    els.alarmTime.value = new Date(Date.now() + 2 * 60 * 1000).toTimeString().slice(0, 5);
+    setInterval(updateClock, 500);
+    updateClock();
+  </script>
+</body>
+</html>
